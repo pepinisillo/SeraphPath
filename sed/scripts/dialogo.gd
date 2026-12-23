@@ -19,9 +19,7 @@ const ALTO_CUADRO := 190.0
 const MARGEN := 32.0
 const ANCHO_RETRATO := 220.0
 const ALTO_RETRATO := 420.0
-const COLOR_CUADRO := Color(0.03, 0.04, 0.07, 0.92)
-const COLOR_FONDO_ARRIBA := Color("1a2233")
-const COLOR_FONDO_ABAJO := Color("07090e")
+const COLOR_CUADRO := Color(0.043, 0.043, 0.051, 0.96)
 const OPACIDAD_CALLADO := 0.35
 
 ## Colores provisionales de cada personaje (los del retrato y su nombre).
@@ -47,6 +45,7 @@ var _negro: ColorRect
 var _tween: Tween
 var _pista: Label
 var _retratos := {} # nombre -> Control
+var _placa: StyleBoxTexture # la pincelada detrás del nombre
 var _raiz: Control
 var _gris: ColorRect # quita color a la escena (sin_color / color)
 var esperando_beber := false
@@ -65,9 +64,10 @@ func _ready() -> void:
 	var cuadro := Panel.new()
 	var estilo := StyleBoxFlat.new()
 	estilo.bg_color = COLOR_CUADRO
-	estilo.border_color = Paleta.DETALLES
-	estilo.set_border_width_all(2)
-	estilo.set_corner_radius_all(6)
+	estilo.border_color = Paleta.BLANCO_HUESO
+	estilo.set_border_width_all(3)
+	estilo.skew = Vector2(0.06, 0.0)
+	estilo.anti_aliasing_size = 0.8
 	cuadro.add_theme_stylebox_override("panel", estilo)
 	cuadro.anchor_left = 0.0
 	cuadro.anchor_right = 1.0
@@ -79,8 +79,17 @@ func _ready() -> void:
 	cuadro.offset_bottom = -MARGEN
 	_raiz.add_child(cuadro)
 	_nombre = Label.new()
-	_nombre.position = Vector2(24, -18)
-	_nombre.add_theme_font_size_override("font_size", 22)
+	_nombre.position = Vector2(14, -30)
+	_nombre.add_theme_font_override("font", Adornos.TITULOS)
+	_nombre.add_theme_font_size_override("font_size", 29)
+	_nombre.add_theme_color_override("font_color", Adornos.TINTA)
+	_placa = StyleBoxTexture.new()
+	_placa.texture = Adornos.PINCELADA
+	_placa.content_margin_left = 24
+	_placa.content_margin_right = 60
+	_placa.content_margin_top = 5
+	_placa.content_margin_bottom = 7
+	_nombre.add_theme_stylebox_override("normal", _placa)
 	cuadro.add_child(_nombre)
 	_etiqueta = Label.new()
 	_etiqueta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -92,7 +101,7 @@ func _ready() -> void:
 	cuadro.add_child(_etiqueta)
 	_pista = Label.new()
 	_pista.text = "Intro / clic: avanzar · Esc: saltar"
-	_pista.add_theme_font_size_override("font_size", 13)
+	_pista.add_theme_font_size_override("font_size", 12)
 	_pista.add_theme_color_override("font_color", Paleta.DETALLES)
 	_pista.anchor_left = 1.0
 	_pista.anchor_right = 1.0
@@ -128,20 +137,7 @@ func _poner_fondo() -> void:
 		velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_raiz.add_child(velo)
 		return
-	# Paisaje provisional: un degradado frío de arriba abajo.
-	var degradado := Gradient.new()
-	degradado.set_color(0, COLOR_FONDO_ARRIBA)
-	degradado.set_color(1, COLOR_FONDO_ABAJO)
-	var textura := GradientTexture2D.new()
-	textura.gradient = degradado
-	textura.fill_from = Vector2(0, 0)
-	textura.fill_to = Vector2(0, 1)
-	var fondo := TextureRect.new()
-	fondo.texture = textura
-	fondo.stretch_mode = TextureRect.STRETCH_SCALE
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_raiz.add_child(fondo)
+	_raiz.add_child(FondoMenu.new())
 
 
 ## Empieza la escena. Si no hay golpes, termina enseguida.
@@ -280,23 +276,25 @@ func _mostrar(g: Dictionary) -> void:
 	var habla: String = g.get("habla", "")
 	var color: Color = COLORES.get(habla, Paleta.BLANCO_HUESO)
 	_nombre.text = habla
-	_nombre.add_theme_color_override("font_color", color)
+	_nombre.visible = habla != ""
+	_nombre.reset_size()
+	_placa.modulate_color = color
 	_etiqueta.text = g.texto
-	var tamano := 21
+	var tamano := 24
 	match g.tipo:
 		"narracion":
 			_etiqueta.add_theme_color_override("font_color", Paleta.DETALLES)
-			tamano = 19
+			tamano = 22
 		"ahora":
 			_etiqueta.add_theme_color_override("font_color", Paleta.TURQUESA)
 		"otro_yuu":
 			_etiqueta.add_theme_color_override("font_color", Paleta.ROJO)
 		"final":
 			_etiqueta.add_theme_color_override("font_color", Paleta.TURQUESA)
-			tamano = 24
+			tamano = 27
 		_:
 			_etiqueta.add_theme_color_override("font_color", Paleta.BLANCO_HUESO)
-	_etiqueta.add_theme_font_size_override("font_size", tamano)
+	_etiqueta.add_theme_font_size_override("font_size", roundi(tamano * 0.86))
 	_letras = 0.0
 	_etiqueta.visible_characters = 0
 	_destacar(habla)
@@ -361,13 +359,30 @@ func _destacar(habla: String) -> void:
 		r.offset_bottom = r.offset_top + ALTO_RETRATO
 
 
-## Arte provisional: una cápsula de color con el nombre encima.
+## Mika tiene su ilustración; los demás, una silueta de color hasta que tengan la suya.
+## Para añadir otra basta con poner su imagen en RETRATOS.
+const RETRATOS := {"Mika": preload("res://arte/interfaz/mika_retrato.png")}
+
 func _dibujar_retrato(r: Control, nombre: String) -> void:
 	var color: Color = COLORES.get(nombre, Paleta.DETALLES)
-	var ancho := ANCHO_RETRATO * 0.62
-	var x := (ANCHO_RETRATO - ancho) / 2.0
-	var cabeza := ancho * 0.5
-	r.draw_circle(Vector2(ANCHO_RETRATO / 2.0, cabeza + 10.0), cabeza * 0.75, Color(color, 0.9))
-	var cuerpo := Rect2(x, cabeza * 2.0 + 10.0, ancho, ALTO_RETRATO - cabeza * 2.0 - 10.0)
-	r.draw_rect(cuerpo, Color(color, 0.75))
-	r.draw_rect(cuerpo, Paleta.DETALLES, false, 2.0)
+	var c := Vector2(ANCHO_RETRATO / 2.0, 0)
+	if RETRATOS.has(nombre):
+		var t: Texture2D = RETRATOS[nombre]
+		var ancho := ANCHO_RETRATO * 1.4
+		var visto := (ALTO_RETRATO - 30.0) / ancho # el resto quedaría detrás del cuadro
+		r.draw_texture_rect_region(t, Rect2(c.x - ancho / 2.0 + 34.0, 0, ancho, ALTO_RETRATO - 30.0), Rect2(0, 0, t.get_width(), t.get_width() * visto))
+		return
+	var u := ANCHO_RETRATO / 200.0
+	var claro := color.darkened(0.2)
+	var oscuro := Adornos.TINTA
+	var cuerpo := PackedVector2Array([Vector2(-20, 118), Vector2(20, 118), Vector2(24, 140), Vector2(66, 156), Vector2(88, 190), Vector2(100, 420), Vector2(-100, 420), Vector2(-88, 190), Vector2(-66, 156), Vector2(-24, 140)])
+	var cabeza := PackedVector2Array([Vector2(0, 126), Vector2(-26, 108), Vector2(-40, 82), Vector2(-52, 88), Vector2(-50, 50), Vector2(-60, 40), Vector2(-40, 18), Vector2(-14, 8), Vector2(6, 0), Vector2(10, 8), Vector2(38, 18), Vector2(58, 42), Vector2(49, 52), Vector2(52, 88), Vector2(40, 82), Vector2(26, 108)])
+	for forma: PackedVector2Array in [cuerpo, cabeza]:
+		var p := PackedVector2Array()
+		var tonos := PackedColorArray()
+		for q in forma:
+			p.append(c + Vector2(q.x, q.y + 6.0) * u)
+			tonos.append(claro.lerp(oscuro, clampf(q.y / 330.0, 0.0, 1.0)))
+		r.draw_polygon(p, tonos)
+		p.append(p[0])
+		r.draw_polyline(p, Paleta.BLANCO_HUESO, 3.0, true)

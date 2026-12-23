@@ -13,22 +13,12 @@ func construir() -> void:
 	var e := expedicion
 	titulo("Zona %d · %s" % [e.zona, e.datos_zona().nombre])
 	estado_expedicion()
-	texto("Recuerdos: %d/%d" % [e.recuerdos.size(), e.TOTAL_RECUERDOS], Paleta.TURQUESA, 16)
-	espacio()
+	texto("Recuerdos: %d/%d" % [e.recuerdos.size(), e.TOTAL_RECUERDOS], Paleta.TURQUESA, 15)
 
-	var lista := e.paradas()
-	for i in lista.size():
-		if i == 1 and e.ruta == "":
-			texto("    ├ Ruta segura: %s" % _contenido("segura"), Paleta.BLANCO_HUESO)
-			texto("    └ Ruta arriesgada: %s" % _contenido("arriesgada"), Paleta.BLANCO_HUESO)
-			continue
-		if lista[i] == "?":
-			continue
-		var marca := "✓" if i < e.indice else ("▶" if i == e.indice else "·")
-		var color := Paleta.DETALLES if i < e.indice else (Paleta.TURQUESA if i == e.indice else Paleta.BLANCO_HUESO)
-		texto("%s  %s" % [marca, e.nombre_parada(lista[i])], color, 20)
+	var mapa := MapaParadas.new()
+	mapa.expedicion = e
+	columna.add_child(mapa)
 
-	espacio()
 	for aviso in _avisos():
 		texto(aviso, Paleta.AMBAR, 16)
 	if e.toca_elegir_ruta():

@@ -20,8 +20,8 @@ func _initialize():
 	comprobar("seguir, controles y volver al título (fuera de una expedición)", textos, ["Seguir", "Controles", "Volver al título"])
 	menu.abrir(true)
 	await process_frame
-	var etiquetas := menu._caja.get_children().filter(func(h): return h is Label).size()
-	comprobar("los controles", etiquetas, 1 + MenuPausa.CONTROLES.size())
+	var etiquetas := menu._caja.find_children("*", "Label", true, false).size()
+	comprobar("los controles (título, y tabla de nombre, tecla y mando)", etiquetas, 1 + 3 * (1 + MenuPausa.CONTROLES.size()))
 	pulsar_pausa.call()
 	comprobar("Esc otra vez reanuda", [menu.abierto, paused], [false, false])
 	m.terminado = true

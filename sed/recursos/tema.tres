@@ -1,0 +1,92 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://arte/fuentes/ChivoMono-Regular.ttf" id="1"]
+[ext_resource type="Texture2D" path="res://arte/interfaz/pincelada.png" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 22.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+draw_center = false
+border_width_bottom = 2
+border_color = Color(0.91, 0.902, 0.875, 0.2)
+
+[sub_resource type="StyleBoxFlat" id="apagado"]
+content_margin_left = 22.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+draw_center = false
+border_width_bottom = 2
+border_color = Color(0.91, 0.902, 0.875, 0.07)
+
+[sub_resource type="StyleBoxTexture" id="encima"]
+content_margin_left = 30.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+texture = ExtResource("2")
+modulate_color = Color(0.62, 0.63, 0.66, 1)
+
+[sub_resource type="StyleBoxTexture" id="pulsado"]
+content_margin_left = 30.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+texture = ExtResource("2")
+modulate_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxTexture" id="foco"]
+content_margin_left = 30.0
+content_margin_top = 8.0
+content_margin_right = 22.0
+content_margin_bottom = 8.0
+texture = ExtResource("2")
+modulate_color = Color(0.91, 0.902, 0.875, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 36.0
+content_margin_top = 26.0
+content_margin_right = 36.0
+content_margin_bottom = 28.0
+bg_color = Color(0.043, 0.043, 0.051, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.91, 0.902, 0.875, 1)
+skew = Vector2(0.03, 0)
+shadow_color = Color(0.36, 0.38, 0.43, 1)
+shadow_size = 1
+shadow_offset = Vector2(10, 10)
+
+[sub_resource type="StyleBoxFlat" id="riel"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.06, 0.07, 0.1, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="mando"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.541, 0.576, 0.651, 0.6)
+
+[resource]
+default_font = ExtResource("1")
+default_font_size = 16
+Button/colors/font_color = Color(0.91, 0.902, 0.875, 1)
+Button/colors/font_disabled_color = Color(0.4, 0.43, 0.5, 1)
+Button/colors/font_focus_color = Color(0.043, 0.043, 0.051, 1)
+Button/colors/font_hover_color = Color(0.043, 0.043, 0.051, 1)
+Button/colors/font_hover_pressed_color = Color(0.043, 0.043, 0.051, 1)
+Button/colors/font_pressed_color = Color(0.043, 0.043, 0.051, 1)
+Button/styles/disabled = SubResource("apagado")
+Button/styles/focus = SubResource("foco")
+Button/styles/hover = SubResource("encima")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("pulsado")
+PanelContainer/styles/panel = SubResource("panel")
+VScrollBar/styles/grabber = SubResource("mando")
+VScrollBar/styles/grabber_highlight = SubResource("mando")
+VScrollBar/styles/grabber_pressed = SubResource("mando")
+VScrollBar/styles/scroll = SubResource("riel")

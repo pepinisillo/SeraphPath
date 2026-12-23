@@ -48,7 +48,9 @@ func iniciar(p_mapa: Mapa) -> void:
 	_caja = VBoxContainer.new()
 	_caja.custom_minimum_size = Vector2(520, 0)
 	_caja.add_theme_constant_override("separation", 10)
-	centro.add_child(_caja)
+	var panel := PanelContainer.new()
+	panel.add_child(_caja)
+	centro.add_child(panel)
 	visible = false
 
 
@@ -67,11 +69,24 @@ func abrir(con_controles := false) -> void:
 	visible = true
 	get_tree().paused = true
 	for hijo in _caja.get_children():
+		_caja.remove_child(hijo)
 		hijo.queue_free()
-	_etiqueta("Pausa", 34, Paleta.BLANCO_HUESO)
+	_titulo("Pausa")
 	if con_controles:
+		var tabla := GridContainer.new()
+		tabla.columns = 3
+		tabla.add_theme_constant_override("h_separation", 26)
+		tabla.add_theme_constant_override("v_separation", 5)
+		_caja.add_child(tabla)
+		for cabecera in ["", "Teclado y ratón", "Mando"]:
+			_etiqueta(cabecera, 15, Adornos.TENUE, tabla)
 		for fila in CONTROLES:
-			_etiqueta("%s: %s · %s" % [fila[0], teclas_de(fila), fila[3]], 16, Paleta.DETALLES)
+			_etiqueta(fila[0], 17, Paleta.DETALLES, tabla)
+			_etiqueta(teclas_de(fila), 17, Paleta.BLANCO_HUESO, tabla)
+			_etiqueta(fila[3], 17, Paleta.BLANCO_HUESO, tabla)
+		var hueco := Control.new()
+		hueco.custom_minimum_size.y = 8
+		_caja.add_child(hueco)
 	_boton("Seguir", cerrar)
 	if not con_controles:
 		_boton("Controles", abrir.bind(true))
@@ -101,12 +116,26 @@ func _al_titulo() -> void:
 	get_tree().change_scene_to_file(EstadoExpedicion.ESCENA_TITULO)
 
 
-func _etiqueta(texto: String, tamano: int, color: Color) -> void:
+func _titulo(texto: String) -> void:
 	var e := Label.new()
 	e.text = texto
-	e.add_theme_font_size_override("font_size", tamano)
-	e.add_theme_color_override("font_color", color)
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.add_theme_font_override("font", Adornos.TITULOS)
+	e.add_theme_font_size_override("font_size", 42)
+	e.add_theme_color_override("font_color", Paleta.BLANCO_HUESO)
 	_caja.add_child(e)
+	var linea := Control.new()
+	linea.custom_minimum_size.y = 20
+	linea.draw.connect(func() -> void: Adornos.separador(linea, linea.size / 2.0 - Vector2(0, 4), linea.size.x * 0.3))
+	_caja.add_child(linea)
+
+
+func _etiqueta(texto: String, tamano: int, color: Color, padre: Control) -> void:
+	var e := Label.new()
+	e.text = texto
+	e.add_theme_font_size_override("font_size", roundi(tamano * 0.84))
+	e.add_theme_color_override("font_color", color)
+	padre.add_child(e)
 
 
 func _boton(texto: String, accion: Callable) -> void:

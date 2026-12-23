@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Pantalla de resultado de un mapa: si Mika salió o cayó, el objetivo opcional,
 ## lo que pasó por el camino y cómo queda Mika. Se muestra con el juego en pausa.
 
-const COLOR_TENUE := Color("6c7a91")
+const COLOR_TENUE := Adornos.TENUE
 
 var exito := false
 var boton_repetir: Button
@@ -24,11 +24,8 @@ func mostrar(mapa: Mapa, p_exito: bool) -> void:
 	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(centro)
 	var panel := PanelContainer.new()
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.05, 0.06, 0.09, 0.97)
-	estilo.border_color = Paleta.TURQUESA if exito else Paleta.ROJO
-	estilo.set_border_width_all(2)
-	estilo.set_content_margin_all(28)
+	var estilo: StyleBoxFlat = ThemeDB.get_project_theme().get_stylebox("panel", "PanelContainer").duplicate()
+	estilo.shadow_color = Paleta.TURQUESA if exito else Paleta.ROJO
 	panel.add_theme_stylebox_override("panel", estilo)
 	centro.add_child(panel)
 	var caja := VBoxContainer.new()
@@ -37,7 +34,7 @@ func mostrar(mapa: Mapa, p_exito: bool) -> void:
 
 	if mapa.prueba_de_la_sed:
 		var textos := _textos_prueba(mapa.motivo)
-		_etiqueta(caja, textos[0], 32, Paleta.TURQUESA if exito else Paleta.ROJO)
+		_titulo(caja, textos[0])
 		_etiqueta(caja, textos[1], 16, Paleta.BLANCO_HUESO)
 		if exito and EstadoExpedicion.en_curso():
 			var n := EstadoExpedicion.actual().recuerdo_nuevo
@@ -46,7 +43,7 @@ func mostrar(mapa: Mapa, p_exito: bool) -> void:
 				texto = "Recuerdo %d: %s" % [n, EstadoExpedicion.datos_recuerdos()[n - 1].titulo]
 			_etiqueta(caja, texto, 18, Paleta.TURQUESA)
 	else:
-		_etiqueta(caja, "Mapa superado" if exito else "Mika ha caído", 32, Paleta.TURQUESA if exito else Paleta.ROJO)
+		_titulo(caja, "Mapa superado" if exito else "Mika ha caído")
 		_etiqueta(caja, mapa.nombre, 18, COLOR_TENUE)
 
 	if mapa.texto_objetivo() != "":
@@ -74,8 +71,9 @@ func mostrar(mapa: Mapa, p_exito: bool) -> void:
 			if extra[1] > 0:
 				filas.append([extra[0], str(extra[1])])
 	for fila in filas:
-		_etiqueta(tabla, fila[0], 16, Paleta.DETALLES)
+		_etiqueta(tabla, fila[0], 16, Paleta.DETALLES).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_etiqueta(tabla, fila[1], 16, Paleta.BLANCO_HUESO).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tabla.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	caja.add_child(tabla)
 
 	var estado := "Vida %d/%d · Sed %d · Humanidad %d/%d" % [mika.vida, mika.vida_max, mika.sed, mika.humanidad, Config.HUMANIDAD_INICIAL]
@@ -133,11 +131,20 @@ func _logros(e: Estadisticas) -> PackedStringArray:
 	return logros
 
 
+func _titulo(caja: Control, texto: String) -> void:
+	var color := Paleta.TURQUESA if exito else Paleta.ROJO
+	_etiqueta(caja, texto, 44, color).add_theme_font_override("font", Adornos.TITULOS)
+	var linea := Control.new()
+	linea.custom_minimum_size.y = 10
+	linea.draw.connect(func() -> void: Adornos.separador(linea, linea.size / 2.0, linea.size.x * 0.36, color))
+	caja.add_child(linea)
+
+
 func _etiqueta(padre: Control, texto: String, tamano: int, color: Color) -> Label:
 	var etiqueta := Label.new()
 	etiqueta.text = texto
 	etiqueta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	etiqueta.add_theme_font_size_override("font_size", tamano)
+	etiqueta.add_theme_font_size_override("font_size", tamano if tamano > 30 else roundi(tamano * 0.88))
 	etiqueta.add_theme_color_override("font_color", color)
 	padre.add_child(etiqueta)
 	return etiqueta
@@ -146,7 +153,7 @@ func _etiqueta(padre: Control, texto: String, tamano: int, color: Color) -> Labe
 func _boton(padre: Control, texto: String, accion: Callable) -> Button:
 	var boton := Button.new()
 	boton.text = texto
-	boton.custom_minimum_size = Vector2(200, 44)
+	boton.custom_minimum_size = Vector2(230, 46)
 	boton.pressed.connect(accion)
 	padre.add_child(boton)
 	return boton

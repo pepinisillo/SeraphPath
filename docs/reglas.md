@@ -750,5 +750,6 @@ El proyecto de Godot vive en `sed/`.
 - **Mapas desde texto:** cada mapa se dibuja a partir de su plano de caracteres, igual que el del puesto de control.
 - **Arte provisional:** hasta el paso 9 se usan formas simples: cápsulas para los personajes y rombos para las casillas.
 - **Paleta:** fría. El ámbar se reserva para la sospecha, el rojo para la sangre, la sed y la alarma, y el turquesa para los viales y la salida. Los colores salen de `scripts/paleta.gd`, con los códigos de `diseno.md`.
+- **Interfaz:** tinta de manga. Rótulos en IM Fell English SC y lo demás en Chivo Mono, las dos con licencia abierta (`arte/fuentes/`). Las piezas del HUD y los menús se dibujan en `scripts/adornos.gd`; los botones y paneles salen de `recursos/tema.tres`; el logo, la pincelada y la mancha, de `arte2d/tinta.py`. En el HUD la vida es la hoja de la espada, la sed es la sangre de debajo, la Humanidad son palotes y los ojos de Mika se ponen rojos con la sed.
 - **Commits:** pequeños, uno por paso jugable.
 - **Pruebas:** desde `sed/`, `./pruebas/ejecutar.sh` ejecuta todas y dice cuáles fallan. Cada una se puede lanzar sola con `godot --headless --path . -s res://pruebas/prueba_paso5.gd`. `pruebas/comun.gd` incluye la búsqueda de una ruta sin ser visto, que sirve para comprobar cualquier mapa nuevo.
