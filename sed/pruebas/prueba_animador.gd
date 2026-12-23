@@ -9,6 +9,7 @@ const CARPETA := "user://arte_prueba"
 func _initialize():
 	await process_frame
 	print("A) Sin arte")
+	Animador.carpeta = CARPETA # vacía: el arte de verdad no cuenta aquí
 	var m: Mapa = await nuevo_mapa()
 	comprobar("Mika y los soldados, sin arte: cápsulas", [m.mika.animador.activo, m.get_node("S1").animador.activo], [false, false])
 	m.queue_free()

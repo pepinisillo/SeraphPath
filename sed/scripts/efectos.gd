@@ -103,6 +103,11 @@ func salpicar(pos: Vector2, color: Color, cantidad: int, altura := 60.0, fuerza 
 func silueta(pos: Vector2) -> void:
 	var s := Silueta.new()
 	s.position = Iso.a_pantalla(pos)
+	var a: Animador = mapa.mika.animador
+	if a and a.activo:
+		s.textura = a.sprite_frames.get_frame_texture(a.animation, a.frame)
+		s.escala = a.scale
+		s.texture_filter = a.texture_filter
 	mapa.add_child(s)
 
 

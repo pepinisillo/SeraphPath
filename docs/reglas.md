@@ -160,7 +160,7 @@ Todo esto es dibujo y ritmo del tiempo; no cambia ninguna regla. Los valores est
 
 - **Los colores cálidos no se apagan con la sed.** El ámbar de la sospecha y el rojo de la sangre y la alarma se conservan, así que las señales de peligro siguen leyéndose aunque el mundo se vuelva gris. Es una decisión propia: sin ella, el cono ámbar se perdía justo cuando Mika está más débil.
 - **Las paradas** congelan el juego unos cuadros. Si se pisan, manda la más larga, y salir del mapa nunca deja el juego congelado.
-- **El arte final** (sprites de 8 direcciones, escenarios pintados) no está hecho: el proyecto pide arte propio. Lo que hay son formas provisionales con estos efectos encima.
+- **El arte final:** Mika ya tiene sus sprites en 8 direcciones (ver «Arte»). Faltan los demás personajes y los escenarios; siguen con formas provisionales.
 
 ### Expedición
 
@@ -681,6 +681,15 @@ Mientras no hay arte, los personajes son cápsulas. Cada uno tiene un `Animador`
 - **Direcciones de pantalla:** `e`, `se`, `s`, `so`, `o`, `no`, `n`, `ne` (este, sureste… en el sentido de las agujas del reloj, empezando por la derecha).
 - **Si falta alguna,** se usa lo más parecido: el estado sin dirección (`tajo`), `quieto_<dirección>`, `quieto`, el mismo estado en otra dirección o cualquier `quieto_…`. Así basta con empezar por unas pocas.
 - **El origen** del sprite son los pies del personaje (el punto que ordena el Y-sort). Tamaño: de 96 a 128 px de alto.
+- **Tamaño guardado:** el arte puede ir más grande que en el juego; el metadato `escala` del SpriteFrames dice cuánto se reduce (Mika va al doble, con `escala` 0,5, para que se vea nítido a pantalla completa).
+- **De dónde sale:** los sprites se hacen en 3D, en `arte3d/`. `modelo_mika.py` construye el modelo con su esqueleto (guarda `mika.blend`), `animaciones_mika.py` renderiza cada animación en las 8 direcciones y `empaquetar.py` hace la hoja y el `.tres`:
+
+```
+cd arte3d
+blender -b --factory-startup -P animaciones_mika.py -- /tmp/mika
+python3 empaquetar.py /tmp/mika mika
+```
+
 
 | Archivo | Estados |
 | --- | --- |

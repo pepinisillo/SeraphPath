@@ -643,6 +643,8 @@ func _draw() -> void:
 	if animador:
 		animador.poner(estado_animacion(animador.se_mueve()), Formas.direccion_8(mirada))
 	if caida:
+		if animador and animador.activo:
+			return
 		Formas.caido(self, ALTO_CAPSULA * 0.8, ANCHO_CAPSULA * 0.8, COLOR_CUERPO.darkened(0.3), COLOR_CONTORNO)
 		return
 	if _tajo_restante > 0.0:
@@ -654,7 +656,14 @@ func _draw() -> void:
 	if esta_impulsando():
 		cuerpo.a = 0.6
 	var contorno := COLOR_FRENESI if sin_control() else COLOR_CONTORNO
-	if not (animador and animador.activo):
+	if animador and animador.activo:
+		var tinte := Color.WHITE.lerp(COLOR_FRENESI, 0.35) if sin_control() else Color.WHITE
+		if _destello > 0.0:
+			tinte = tinte.lerp(Paleta.ROJO, _destello / Config.DESTELLO_DURACION)
+		if esta_impulsando():
+			tinte.a = 0.8
+		animador.modulate = tinte
+	else:
 		Formas.capsula(self, ALTO_CAPSULA, ANCHO_CAPSULA, cuerpo, contorno)
 
 	var progreso := progreso_bebida()

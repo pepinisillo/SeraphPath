@@ -12,6 +12,7 @@ extends AnimatedSprite2D
 ## Si falta la de esa dirección, prueba «<estado>» a secas, «quieto_<dirección>», «quieto» y, por
 ## último, el mismo estado en otra dirección o cualquier «quieto_…».
 ## El origen del sprite está en los pies del personaje (el punto que se ordena con Y-sort).
+## El metadato «escala» del SpriteFrames permite guardar el arte más grande de lo que se dibuja.
 
 const CARPETA := "res://arte/personajes"
 const DIRECCIONES := ["e", "se", "s", "so", "o", "no", "n", "ne"]
@@ -52,6 +53,8 @@ func preparar(p_personaje: String) -> bool:
 		return false
 	sprite_frames = load(ruta)
 	centered = true
+	scale = Vector2.ONE * float(sprite_frames.get_meta("escala", 1.0)) if sprite_frames else Vector2.ONE
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	activo = sprite_frames != null
 	visible = activo
 	return activo

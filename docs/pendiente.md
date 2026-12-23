@@ -22,7 +22,7 @@ Lo que falta por construir, de lo más difícil a lo más sencillo. Lo que ya ex
 10. **Sistema de escenas con diálogo.** Hecho y usado en todo el guion (inicio, recuerdos, Pruebas de la sed, eventos, refugios, jefes y finales). Falta el arte de los retratos.
 11. **Finales.** Ya existen los cuatro. Falta la música de «La sangre de Yuu».
 12. **Guardar a mitad de expedición.** Ya existe (cerrar dentro de una parada cuenta como caída).
-13. **Animaciones en 8 direcciones.** Ya conectadas (`animador.gd`): falta el arte.
+13. **Animaciones en 8 direcciones.** Ya conectadas (`animador.gd`). Mika ya tiene su arte (3D pasado a sprites, `arte3d/`); faltan los demás personajes.
 14. **Sonido y música por capas.** Ya funciona con sonidos generados por código. Falta la música y los efectos de verdad (propios), y la música del final.
 
 ## Sencillo
